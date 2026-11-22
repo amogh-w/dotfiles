@@ -51,31 +51,7 @@ new machine, then re-run its setup/action to regenerate that config.
   notifications when an agent needs attention. Install: `herdr plugin install
   ZingerLittleBee/Heeler`. Needs no `config.toml` changes — its sidebar/notify config lives entirely
   under `~/.config/herdr/plugins/config/heeler/`, outside anything this repo tracks. Connects over
-  plain SSH, so it has no Tailscale-HTTPS requirement — see Collie below for why that's different.
-
-### Collie
-
-[Collie](https://github.com/AltanS/collie) - phone PWA companion: push alerts when an agent needs
-input, tap-to-reply, and "walky talky" messaging between agent sessions. **Not a herdr plugin** —
-standalone install, nothing in `herdr/.config/herdr/config.toml` or this repo at all; its state lives
-under `~/.local/state/collie/` and `~/.config/herdr/plugins/config/herdr.collie/`, both untracked.
-
-```sh
-curl -fsSL https://colliepwa.dev/install.sh | sh
-collie start   # starts the bridge service and publishes the tailscale serve front door
-collie pair    # QR/code to pair a phone
-```
-
-Unlike Heeler (plain SSH), Collie serves a real web app, so it needs genuine HTTPS — browsers won't
-run PWA features (push, service workers) over plain HTTP or self-signed certs. If `collie doctor`
-warns `tailnet-https`/`front-door` ("HTTPS certificates are off for your tailnet"), enable HTTPS once
-in [Tailscale's admin console](https://login.tailscale.com/admin/dns) ("Enable HTTPS"), then re-run
-`collie serve`. `collie doctor` is the first thing to run if anything about the setup looks off.
-
-Walky talky isn't installed by `collie start` — run `collie skill install all` (or `collie skill
-sync` once it's already installed) to write `collie-walky-talky`'s `SKILL.md` into
-`~/.claude/skills/`. That skill file is Collie's to manage, same reasoning as REA's own skill file
-below — don't vendor a copy of it into this repo.
+  plain SSH, so it has no Tailscale-HTTPS requirement.
 
 ### ccstatusline
 
