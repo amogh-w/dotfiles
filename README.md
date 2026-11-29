@@ -92,6 +92,13 @@ tracked either (see STOW.md).
 - **cuppa** — a local-directory Claude Code plugin (`~/Projects/cuppa`), registered via
   `enabledPlugins`/`extraKnownMarketplaces` in `~/.claude/settings.json` (untracked — see STOW.md's
   "Claude settings.json" section). Lives in its own project directory, not here.
+- **[Lavish](https://github.com/kunchenguid/lavish-axi)** (`lavish`) — opens agent-written HTML in a
+  local browser UI so you can click elements, comment, and send feedback back to the agent. Install:
+  `npx skills add kunchenguid/lavish-axi --skill lavish`, then `/lavish <topic>` in Claude Code.
+  **Telemetry is on by default — keep `LAVISH_AXI_TELEMETRY=0` set** (done in `fish/config.fish`,
+  `bash/.bashrc` and `zsh/.zshrc`, so it is already off in every stowed shell). Runs a local server on
+  port 4387 (`LAVISH_AXI_PORT`). Like REA, its skill file lands in `~/.claude/skills/` and is owned by
+  the installer, so re-run the command to update rather than editing it by hand.
 
 
 # My old i3 rice, [reddit post here](https://www.reddit.com/r/unixporn/comments/gk7s94/i3gaps_nord_genesis_evangelion_rice_and_my_daily/).

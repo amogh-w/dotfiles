@@ -70,6 +70,9 @@ fish_add_path $HOME/.antigravity/antigravity/bin
 # Added by Antigravity CLI installer
 set -gx PATH "$HOME/.local/bin" $PATH
 
+# Lavish (HTML review tool) sends anonymous telemetry unless this is 0.
+set -gx LAVISH_AXI_TELEMETRY 0
+
 # herdr-automatic-rename: live tab naming hook
 for _f in $HOME/.config/herdr/plugins/github/herdr-automatic-rename-*/shell/hook.fish
     test -r "$_f"; and source "$_f"; and break

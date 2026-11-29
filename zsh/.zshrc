@@ -189,3 +189,6 @@ function killdocker() {
 # >>> deepseek-harness dsh >>>
 export PATH="$HOME/.local/bin:$PATH"
 # <<< deepseek-harness dsh <<<
+
+# Lavish (HTML review tool) sends anonymous telemetry unless this is 0.
+export LAVISH_AXI_TELEMETRY=0

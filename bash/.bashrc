@@ -67,6 +67,9 @@ export NVM_DIR="$HOME/.nvm"
 
 # >>> deepseek-harness dsh >>>
 export PATH="$HOME/.local/bin:$PATH"
+
+# Lavish (HTML review tool) sends anonymous telemetry unless this is 0.
+export LAVISH_AXI_TELEMETRY=0
 # <<< deepseek-harness dsh <<<
 
 . "$HOME/.cargo/env"
