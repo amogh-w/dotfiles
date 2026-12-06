@@ -29,8 +29,8 @@ the README) — tooling that supports agentic workflows is in scope even when it
 The repo currently spans two eras of setup:
 - **Active (macOS, stowed)**: `bash`, `zsh`, `git`, `tmux`, `vim`, `fish`, `kitty`, `nvim`, `ranger`,
   `zathura`, `joshuto`, `herdr-app`, `claude`, `ccstatusline` — each symlinked into `$HOME` via
-  `stow -t ~ <package>` (`claude` holds Claude Code skills; create `~/.claude/skills` before stowing
-  it, see STOW.md). These are what the README and recent commit history focus on.
+  `stow -t ~ <package>` (`claude` holds Claude Code skills; create `~/.claude/skills` and `~/.claude/statusline` before
+  stowing it, see STOW.md). These are what the README and recent commit history focus on.
 - **Windows**: only the `claude` package is used. There's no stow, so each skill folder under
   `claude/.claude/skills/` is linked into `%USERPROFILE%\.claude\skills\` with a directory junction
   (PowerShell snippet in [STOW.md](STOW.md#claude-skills)). Re-run it after adding a new skill.

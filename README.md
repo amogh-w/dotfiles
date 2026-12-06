@@ -45,7 +45,7 @@ herdr TUI and its phone companions (Heeler, Collie) are gone.
 
 Mods and layouts live in `~/.config/herdr-app/` and aren't in this repo, so on a new machine redo these.
 
-- **Layout `main-alerts`**: a clone of the shipped `main` (`herdr-app do layout.clone
+- **Layout `main-alerts`** (previous layout, kept as a fallback): a clone of the shipped `main` (`herdr-app do layout.clone
   '{"name":"main","as":"main-alerts"}'`), because shipped layouts are read-only and a mod needs a layout I
   own. It never gets Herdr's updates to `main`; `ctrl-shift-l` switches back.
 - **[Better Alerts](https://github.com/munza/herdr-mods/tree/main/better-alerts)** (`better-alerts` mod):
@@ -57,6 +57,19 @@ Mods and layouts live in `~/.config/herdr-app/` and aren't in this repo, so on a
   mod's `helper/build.sh`, which needs Xcode's Command Line Tools; rebuild it when the mod updates.
   Allow Herdr in System Settings → Notifications, since macOS remembers a refusal. It makes no network
   calls, but it reads agent screens (`hc read`) and runs `sh`, `open` and `osascript`.
+
+- **[Herdr Power Tools](https://github.com/stefanoginella/herdr-powertools)** (layout `herdr-powertools`,
+  19 mods in 14 packages): an editor, project search, Git panel and diff, file explorer, back/forward,
+  quick actions, Spotify Mini and Agent Usage, laid out together. It's my active layout. Installed by
+  cloning the repo and running `python3 docs/sync-mods.py`, which rsyncs `packages/*/mods/*` into
+  `~/.config/herdr-app/mods/` and the layout into `layouts/`. Needs `rg`, `node`, `gh` and `git`; the
+  commit-message writer uses `claude` or `codex`. I merged its keybindings (72, no conflicts) into the
+  tracked `keys.json`. Two local changes to keep: the `better-alerts` floating block was added to the
+  layout's JSON, so **don't re-run `sync-mods.py`**, which overwrites the layout and drops it, and the
+  Agent Usage widget needs the statusline script below. It audits clean (no direct network code), but it
+  reads `~/.claude/projects`, `~/.codex/sessions` and the usage cache, sends diffs to `claude`/`codex` for
+  commit messages, and can copy, delete and trash files. Update by repeating the clone and sync, then
+  re-adding the alerts block.
 
 ### Herdr TUI (legacy — moved away from it)
 
@@ -80,45 +93,28 @@ new machine, then re-run its setup/action to regenerate that config.
   tmux's `automatic-rename`) or the agent session's context, instead of leaving them as plain
   numbered tabs. Needs a shell hook sourced from its install script in addition to the plugin
   itself; see its README's install script for the one-line setup.
-- **[herdr-pacer](https://github.com/amali01/herdr-pacer)** (`herdr-pacer`, currently v0.12.0) -
-  pacing bars for AI agent usage, plus identity info, in the sidebar; an optional dock along the
-  bottom of every tab; and optional tab-bar segments (deliberately untracked — see STOW.md). Wraps
-  the Claude Code statusLine to read context usage. Install: `herdr plugin install
-  amali01/herdr-pacer` then `herdr plugin action invoke herdr-pacer.setup`. Update an existing
-  install with `herdr plugin update herdr-pacer --yes` (non-interactive needs `--yes`), then re-run
-  `herdr-pacer.setup` to pick up whatever config shape the new version expects — v0.12.0 replaced
-  the sidebar's old two-row `state_icon/machine/workspace/tab` + `agent` layout with a single
-  `$pacer_branch`/`state_icon`/`$pacer_name`/`$pacer_repo` row, kept the same
-  `$pacer_ctx_*`/`$pacer_5h_*`/`$pacer_wk_*` state tokens, and added a `prefix+a` keybind to
-  toggle subagents in the Agents list. The dock is currently hidden
-  (`~/.config/herdr/plugins/config/herdr-pacer/settings.json` → `"hidden": true`) — only the sidebar
-  bars are shown; toggle it back with `prefix+u` or `herdr plugin action invoke
-  herdr-pacer.dock-toggle`.
 
-  herdr-pacer's statusLine wrapper is a pass-through, so it chains with another status-line tool
-  instead of fighting it — see ccstatusline below for the actual setup in use here.
+### Claude statusline (ccstatusline + usage cache)
 
-### ccstatusline
-
-[ccstatusline](https://github.com/sirmalloc/ccstatusline) renders the actual Claude Code status
-line (model, context length, git branch, git changes) — herdr-pacer wraps *around* it rather than
-replacing it, so both work at once:
+[ccstatusline](https://github.com/sirmalloc/ccstatusline) renders the Claude Code status line (model,
+context length, git branch, git changes). `claude/.claude/statusline/limits.mjs` sits in front of it: it
+saves Claude's 5-hour and weekly limits to `~/.claude/statusline/.usage-cache.json`, which the Power Tools
+**Agent Usage** mod reads (without that file its widget says "No reading yet"), then hands the same input
+to ccstatusline so the status line looks unchanged.
 
 ```
 # ~/.claude/settings.json (untracked — see STOW.md's "Claude settings.json" section for why)
-"statusLine": { "type": "command", "command": "HERDR_PACER_STATUSLINE='npx -y ccstatusline@latest' '<herdr-pacer binary path>' statusline" }
+"statusLine": { "type": "command", "command": "node ~/.claude/statusline/limits.mjs" }
 ```
 
-Order matters when setting this up: point `statusLine` at ccstatusline's command first
-(`npx -y ccstatusline@latest`, or an exact pinned version per ccstatusline's README to avoid
-re-resolving `@latest` on every repaint), *then* run `herdr plugin action invoke herdr-pacer.setup`
-again to wrap it. Running them in the other order lets ccstatusline's installer overwrite
-herdr-pacer's wrapper outright, since ccstatusline has no concept of chaining.
+The command has no machine-specific paths, so unlike the old herdr-pacer wrapper it is safe to copy to
+another machine. The limits only appear for Claude subscribers, after a session's first reply. Create
+`~/.claude/statusline` as a real directory before stowing the `claude` package (see STOW.md), or stow
+links the whole folder into the repo and the cache file gets written into it.
 
 ccstatusline's own widget config is tracked and portable — `ccstatusline/.config/ccstatusline/settings.json`
 has no machine-specific paths, so `stow -t ~ ccstatusline` on a new machine carries your widget
-layout over as-is. Only the `statusLine` field in `~/.claude/settings.json` (the wrapper command
-itself) needs redoing per machine.
+layout over as-is.
 
 ### Claude skills/tools managed by their own installer, not tracked here
 

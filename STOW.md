@@ -15,7 +15,7 @@ source/dest translation step like chezmoi had.
 | Adding a brand-new dotfile that isn't tracked yet | Move the real file into `~/.dotfiles/<package>/<same path relative to $HOME>`, then `stow -t ~ <package>` | Puts it under version control and symlinks it back into place in one motion |
 | A target file already exists and isn't a symlink (stow refuses) | Either `rm` the live file first (if the repo copy is authoritative) or `stow --adopt -t ~ <package>` (pulls the live file's content into the repo, overwriting the repo copy) | `--adopt` is the safe move when the live file has drifted and you want to keep what's on disk |
 | Want to add a whole new package for an app not yet tracked | `mkdir -p ~/.dotfiles/newapp/.config/newapp`, put its config there, `cd ~/.dotfiles && stow -t ~ newapp` | Same pattern as every other package — path under the package dir mirrors the path under `$HOME` |
-| Setting up a new machine | `brew install stow`, `git clone <repo> ~/.dotfiles`, `cd ~/.dotfiles`, `stow -t ~ bash zsh git tmux vim kitty nvim ranger zathura joshuto`, `stow --no-folding -t ~ fish herdr`, `mkdir -p ~/.claude/skills && stow -t ~ claude` | Clones the repo and symlinks every active package into `$HOME`; `fish`/`herdr` need `--no-folding`, `claude` needs `~/.claude/skills` created first (see below) |
+| Setting up a new machine | `brew install stow`, `git clone <repo> ~/.dotfiles`, `cd ~/.dotfiles`, `stow -t ~ bash zsh git tmux vim kitty nvim ranger zathura joshuto`, `stow --no-folding -t ~ fish herdr`, `mkdir -p ~/.claude/skills ~/.claude/statusline && stow -t ~ claude` | Clones the repo and symlinks every active package into `$HOME`; `fish`/`herdr` need `--no-folding`, `claude` needs `~/.claude/skills` and `~/.claude/statusline` created first (see below) |
 | Check what's actually symlinked from the repo | `find ~/.dotfiles -maxdepth 1 -type d ! -name .git` then `ls -la ~/.bashrc ~/.config/fish` etc. | Stow keeps no manifest of its own — a symlink pointing back into `~/.dotfiles/<package>/...` is confirmation it's active |
 | Want to undo a bad edit | `cd ~/.dotfiles && git log --oneline -- <path>` then `git checkout <commit> -- <path>` | No separate deploy step needed — the live symlink picks up the reverted content immediately |
 
@@ -86,19 +86,30 @@ gets stowed, on purpose. It holds preferences (`model`, `theme`, `effortLevel`, 
 `agentPushNotifEnabled`) that would otherwise be fine to track, but it also tends to accumulate a
 `statusLine` entry that isn't portable:
 
-- A herdr plugin's `statusLine.command` points at that plugin's installed path, e.g.
-  `~/.config/herdr/plugins/github/<plugin>-<hash>/target/release/<plugin>`. `herdr plugin install`
-  generates a fresh hash per machine, so a committed path breaks immediately on a new machine.
-- Only one `statusLine` command can be active at a time. Installing any status-line tool (a herdr
-  plugin like [herdr-pacer](https://github.com/amali01/herdr-pacer), or a standalone one like
-  [ccstatusline](https://github.com/sirmalloc/ccstatusline)) overwrites whatever is already there
-  rather than merging with it — so tool A's setup silently breaks tool B's wrapper unless they're
-  chained in a script yourself.
+- A herdr TUI plugin's `statusLine.command` pointed at that plugin's installed path (a per-machine
+  hash), so a committed path broke immediately on a new machine. I no longer use any: `statusLine` is
+  now `node ~/.claude/statusline/limits.mjs`, whose script is tracked in `claude/.claude/statusline/`
+  and has no machine-specific paths.
+- Only one `statusLine` command can be active at a time. Installing any status-line tool (a plugin, or a
+  standalone one like [ccstatusline](https://github.com/sirmalloc/ccstatusline)) overwrites whatever is
+  already there rather than merging with it, which is why `limits.mjs` calls ccstatusline itself.
 
-Keeping the whole file untracked sidesteps both problems — whichever status-line tool you're running
-rewrites `statusLine` locally, and nothing about that ever needs to sync through this repo. If you
-want the other preferences in that file to travel with you, copy them by hand into a new
-`claude/.claude/settings.json` and stow it — just don't carry `statusLine` along when you do.
+The file stays untracked because other tools keep rewriting `statusLine` locally, and none of that
+needs to sync through this repo. On a new machine set `statusLine` to the `limits.mjs` command by hand.
+If you want the other preferences in that file to travel with you, copy them by hand into a new
+`claude/.claude/settings.json` and stow it, without `statusLine`.
+
+### Claude statusline folder
+
+`claude/.claude/statusline/limits.mjs` writes `~/.claude/statusline/.usage-cache.json` at runtime. Create
+`~/.claude/statusline` as a real directory before stowing `claude`, same as `skills`:
+
+```sh
+mkdir -p ~/.claude/statusline && stow -t ~ claude
+```
+
+If the folder doesn't exist, stow links the whole directory into the repo, and the cache file lands in your
+dotfiles.
 
 ## Dormant packages
 
