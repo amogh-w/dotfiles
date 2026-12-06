@@ -1,6 +1,7 @@
 Managed with [GNU stow](https://www.gnu.org/software/stow/). Clone this repo to `~/.dotfiles` and run
 `stow -t ~ <package>` per package to deploy — see [STOW.md](STOW.md) for the full command reference
-and [SETUP.md](SETUP.md) for bootstrapping a new machine.
+and [SETUP.md](SETUP.md) for bootstrapping a new machine. [CLAUDE-SETUP.md](CLAUDE-SETUP.md) maps my whole
+Claude Code, Herdr app and Ovis setup: settings, plugins, skills, MCP, statusline and mods.
 
 This is an agentic-first setup, built around two apps that work as a pair:
 
