@@ -10,6 +10,15 @@ top-level directory is a stow "package" that mirrors `$HOME` from that point dow
 `~/.bashrc`. Stow just symlinks; there's no renaming convention, no templating, no separate
 source/deploy step — edit a file in the repo and the live symlink picks up the change immediately.
 
+This is an agentic-first setup, not a general shell-config repo with AI tooling added on. Ovis is the main app for driving agents (installer-owned, documented in the README, not stowed), running on `herdr-app`'s core: `herdr-app`
+(the Herdr desktop app for AI coding agents, used exclusively now; the old herdr TUI was dropped) and `claude` (Claude Code skills, shared across
+every machine) are treated as core packages on the same footing as `fish`/`zsh`/`kitty`, and most of
+the README's tool sections exist to wire AI coding agents (Claude Code and other
+harnesses, reachable over SSH and phone companions) into day-to-day use rather than being optional
+extras. Keep that framing in mind when deciding whether something belongs in this repo versus being
+left to its own installer (see the "Claude skills/tools managed by their own installer" section of
+the README) — tooling that supports agentic workflows is in scope even when it isn't a classic dotfile.
+
 - `stow -t ~ <package>` — symlink a package's files into `$HOME` (run from the repo root).
 - `stow -n -v -t ~ <package>` — dry run, shows what would be linked/conflict without touching anything.
 - `stow -D -t ~ <package>` — remove a package's symlinks.
@@ -19,12 +28,14 @@ source/deploy step — edit a file in the repo and the live symlink picks up the
 
 The repo currently spans two eras of setup:
 - **Active (macOS, stowed)**: `bash`, `zsh`, `git`, `tmux`, `vim`, `fish`, `kitty`, `nvim`, `ranger`,
-  `zathura`, `joshuto`, `herdr`, `claude`, `ccstatusline` — each symlinked into `$HOME` via
+  `zathura`, `joshuto`, `herdr-app`, `claude`, `ccstatusline` — each symlinked into `$HOME` via
   `stow -t ~ <package>` (`claude` holds Claude Code skills; create `~/.claude/skills` before stowing
   it, see STOW.md). These are what the README and recent commit history focus on.
 - **Windows**: only the `claude` package is used. There's no stow, so each skill folder under
   `claude/.claude/skills/` is linked into `%USERPROFILE%\.claude\skills\` with a directory junction
   (PowerShell snippet in [STOW.md](STOW.md#claude-skills)). Re-run it after adding a new skill.
+- **Legacy herdr TUI**: `herdr/` (`config.toml`) is kept in the repo as reference only. I've moved
+  to the Herdr app and uninstalled the TUI, so don't re-stow it or maintain it.
 - **Dormant**: `doom/` (`.doom.d`) and `jupyter/` (`.jupyter`) exist in the repo in the same
   package layout but are **not stowed** — not yet reviewed for deployment. The live `~/.doom.d` and
   `~/.jupyter` are real, independent files untouched by this repo until someone runs `stow -t ~ doom`

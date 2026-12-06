@@ -2,6 +2,18 @@ Managed with [GNU stow](https://www.gnu.org/software/stow/). Clone this repo to 
 `stow -t ~ <package>` per package to deploy — see [STOW.md](STOW.md) for the full command reference
 and [SETUP.md](SETUP.md) for bootstrapping a new machine.
 
+This is an agentic-first setup, built around two apps that work as a pair:
+
+- **[Herdr app](https://herdr.dev/download/)** is where the agents run: the desktop workspace for
+  Claude Code, Codex and other coding agents, on its own runtime, `herdr-core`.
+- **[Ovis](https://github.com/ovis-sh/ovis)** is how I drive them from anywhere: it runs on that same
+  `herdr-core`, so from my phone or a browser (over my tailnet) I see the same live terminals, chat with
+  the agents and answer their approval prompts.
+
+Most of what's tracked under `claude/` and in the tool sections below exists to make AI coding agents
+first-class citizens of this machine rather than something bolted onto a regular shell setup. The old
+herdr TUI and its phone companions (Heeler, Collie) are gone.
+
 # My current MacOS setup
 
 ![1](/Screenshots/6.png?raw=true "MacOS")
@@ -12,9 +24,48 @@ and [SETUP.md](SETUP.md) for bootstrapping a new machine.
 - [Kitty](https://sw.kovidgoyal.net/kitty/) - Fast, feature-rich, and GPU-accelerated terminal emulator  
 - [Neovim](https://neovim.io/) - Modernized and extensible Vim-based text editor for quick terminal edits  
 - [Neovim + VSCode](https://github.com/vscode-neovim/vscode-neovim) - Perfect coding setup with Neovim integration in VSCode for enhanced productivity  
-- [herdr](https://herdr.dev) - Terminal workspace manager for AI coding agents
+- [Ovis](https://github.com/ovis-sh/ovis) - **my main app.** The interface I use to drive coding agents
+  (Claude Code, Codex): chat with them and answer their approval prompts from the desktop, my phone or
+  a browser. It runs on the Herdr app's `herdr-core`, serves on my tailnet only
+  (`https://amoghs-macbook-pro.tail77ea1.ts.net`, via `tailscale serve`), and replaces the old
+  Heeler/Collie phone companions, both removed. Install: `curl -fsSL https://ovis.sh/install.sh | sh`.
+  **Telemetry is on by default — keep `OVIS_TELEMETRY=0`** in `~/.config/ovis/env` (the server runs under
+  launchd, so a shell export would not reach it). Its LaunchAgent is `sh.ovis.server`; `ovis status`,
+  `ovis pair`, `ovis add`. Installer-owned, nothing tracked here.
+- [Herdr app](https://herdr.dev/download/) - the native desktop app (GUI) for running AI coding
+  agents, the runtime Ovis sits on, and my only herdr from here on. It runs on `herdr-core` (its own bundled runtime, `hc`) and
+  keeps its own config at `~/.config/herdr-app/` — a different directory and schema from the old TUI's
+  `~/.config/herdr/config.toml`. Only `settings.json` (app prefs: zoom,
+  sounds, terminal rendering) and `keys.json` (keybindings) are tracked, under the `herdr-app` package
+  — everything else there (`mods/`, `layouts/`, `themes/`, `data/`, `telemetry/`, generated docs like
+  `AGENTS.md`) is bundled/generated content the app manages itself, not user config. Install:
+  `curl -fsSL https://releases.herdr.dev/app/install.sh | sh`.
 
-### Herdr plugins
+### Herdr app setup (untracked, so documented here)
+
+Mods and layouts live in `~/.config/herdr-app/` and aren't in this repo, so on a new machine redo these.
+
+- **Layout `main-alerts`**: a clone of the shipped `main` (`herdr-app do layout.clone
+  '{"name":"main","as":"main-alerts"}'`), because shipped layouts are read-only and a mod needs a layout I
+  own. It never gets Herdr's updates to `main`; `ctrl-shift-l` switches back.
+- **[Better Alerts](https://github.com/munza/herdr-mods/tree/main/better-alerts)** (`better-alerts` mod):
+  a system notification when an agent needs me or finishes while I'm in another app; clicking it opens
+  that agent. Install by pasting this into a Herdr agent: "Read ~/.config/herdr-app/AGENTS.md, then add
+  this mod: https://github.com/munza/herdr-mods/tree/main/better-alerts". It's an empty floating block
+  in `main-alerts`: `"floating": [{ "id": "better-alerts", "content": { "mod": "better-alerts" },
+  "edge": "bottom", "align": "end" }]`. On macOS the notifier app (`bin/HerdrAlerts.app`) is built with the
+  mod's `helper/build.sh`, which needs Xcode's Command Line Tools; rebuild it when the mod updates.
+  Allow Herdr in System Settings → Notifications, since macOS remembers a refusal. It makes no network
+  calls, but it reads agent screens (`hc read`) and runs `sh`, `open` and `osascript`.
+
+### Herdr TUI (legacy — moved away from it)
+
+I've moved off the herdr TUI (`herdr`, the terminal CLI) and use the Herdr app exclusively. The TUI is
+uninstalled on my Mac, but the `herdr/` package (`config.toml`) and the plugin notes below stay in the
+repo as reference, and are no longer deployed or maintained. Whether these plugins carry over to the
+app is untested.
+
+### Herdr plugins (TUI)
 
 Plugin *installs* live outside this repo (`~/.config/herdr/plugins/github/...`) — only the config
 fragments their setup writes into `herdr/.config/herdr/config.toml` are tracked. Reinstall each on a
@@ -46,12 +97,6 @@ new machine, then re-run its setup/action to regenerate that config.
 
   herdr-pacer's statusLine wrapper is a pass-through, so it chains with another status-line tool
   instead of fighting it — see ccstatusline below for the actual setup in use here.
-- **[Heeler](https://github.com/ZingerLittleBee/Heeler)** (`heeler`) - native iOS companion app:
-  watch and drive the coding agents running here from an iPhone over SSH, with QR pairing and push
-  notifications when an agent needs attention. Install: `herdr plugin install
-  ZingerLittleBee/Heeler`. Needs no `config.toml` changes — its sidebar/notify config lives entirely
-  under `~/.config/herdr/plugins/config/heeler/`, outside anything this repo tracks. Connects over
-  plain SSH, so it has no Tailscale-HTTPS requirement.
 
 ### ccstatusline
 
