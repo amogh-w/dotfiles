@@ -73,6 +73,9 @@ rights:
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+# Drop junctions whose skill was removed from the repo (only links, never real folders)
+Get-ChildItem "$HOME\.claude\skills" | Where-Object { $_.LinkType -eq 'Junction' -and -not (Test-Path ($_.Target -join '')) } |
+  ForEach-Object { $_.Delete() }
 Get-ChildItem "$HOME\.dotfiles\claude\.claude\skills" -Directory | ForEach-Object {
   $dest = "$HOME\.claude\skills\$($_.Name)"
   if (-not (Test-Path $dest)) { New-Item -ItemType Junction -Path $dest -Target $_.FullName }

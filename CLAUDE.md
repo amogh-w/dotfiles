@@ -31,9 +31,12 @@ The repo currently spans two eras of setup:
   `zathura`, `joshuto`, `herdr-app`, `claude`, `ccstatusline` — each symlinked into `$HOME` via
   `stow -t ~ <package>` (`claude` holds Claude Code skills; create `~/.claude/skills` and `~/.claude/statusline` before
   stowing it, see STOW.md). These are what the README and recent commit history focus on.
-- **Windows**: only the `claude` package is used. There's no stow, so each skill folder under
-  `claude/.claude/skills/` is linked into `%USERPROFILE%\.claude\skills\` with a directory junction
-  (PowerShell snippet in [STOW.md](STOW.md#claude-skills)). Re-run it after adding a new skill.
+- **Windows**: there's no stow. Each skill folder under `claude/.claude/skills/` is linked into
+  `%USERPROFILE%\.claude\skills\` with a directory junction (PowerShell snippet in
+  [STOW.md](STOW.md#claude-skills)); re-run it after every pull. Herdr app's `settings.json` is a file
+  symlink (`mklink`, see SETUP.md); its `keys.json` is macOS-only and not linked on Windows, where
+  Power Tools' `install-windows.py` merges its Windows keys instead (README). `limits.mjs` is linked
+  into `~/.claude/statusline\` with `mklink` too.
 - **Legacy herdr TUI**: `herdr/` (`config.toml`) is kept in the repo as reference only. I've moved
   to the Herdr app and uninstalled the TUI, so don't re-stow it or maintain it.
 - **Dormant**: `doom/` (`.doom.d`) and `jupyter/` (`.jupyter`) exist in the repo in the same

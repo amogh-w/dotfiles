@@ -21,24 +21,40 @@ directory as their config — see [STOW.md](STOW.md) for why that matters. `clau
 `~/.claude/skills` to exist first so only the skills get symlinked, not all of `~/.claude` (see
 [Claude skills](STOW.md#claude-skills)).
 
-### Windows (Claude skills only)
+### Windows (Claude skills and Herdr app settings)
 
-Stow isn't available on Windows, so only the Claude skills get linked, using directory junctions
+Stow isn't available on Windows, so the Claude skills get linked using directory junctions
 (no admin rights needed). From PowerShell:
 
 ```powershell
 git clone https://github.com/amogh-w/dotfiles.git "$HOME\.dotfiles"
 New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+# Drop junctions whose skill was removed from the repo (only links, never real folders)
+Get-ChildItem "$HOME\.claude\skills" | Where-Object { $_.LinkType -eq 'Junction' -and -not (Test-Path ($_.Target -join '')) } |
+  ForEach-Object { $_.Delete() }
 Get-ChildItem "$HOME\.dotfiles\claude\.claude\skills" -Directory | ForEach-Object {
   $dest = "$HOME\.claude\skills\$($_.Name)"
   if (-not (Test-Path $dest)) { New-Item -ItemType Junction -Path $dest -Target $_.FullName }
 }
 ```
 
-Re-run the `Get-ChildItem ...` loop after adding a new skill to the repo. To unlink a skill, run
+Re-run the snippet (minus the `git clone`) after every `git pull`. It links new skills and removes
+junctions for skills deleted from the repo. To unlink a skill, run
 `(Get-Item "$HOME\.claude\skills\<name>").Delete()`. That removes only the junction, not the
 repo folder. Avoid `Remove-Item -Recurse` on a junction, because in Windows PowerShell 5.1 it can
 delete the real files it points to.
+
+The Herdr app on Windows also reads `~/.config/herdr-app/`. Link only `settings.json` (it carries
+`"telemetry": false`). `keys.json` uses macOS `cmd-` bindings, so Windows keeps the app's own. A file
+symlink needs Developer Mode (Settings → System → For developers) and `cmd`'s `mklink`, since
+`New-Item -ItemType SymbolicLink` in PowerShell 5.1 still asks for admin. Run it once, after Herdr has
+created the folder:
+
+```powershell
+$live = "$HOME\.config\herdr-app\settings.json"
+Remove-Item $live -ErrorAction SilentlyContinue
+cmd /c mklink "$live" "$HOME\.dotfiles\herdr-app\.config\herdr-app\settings.json"
+```
 
 ## 2. Only some packages are stowed by default
 

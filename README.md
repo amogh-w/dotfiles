@@ -72,6 +72,13 @@ Mods and layouts live in `~/.config/herdr-app/` and aren't in this repo, so on a
   commit messages, and can copy, delete and trash files. Update by repeating the clone and sync, then
   re-adding the alerts block.
 
+  On Windows use the repo's own installer instead: `py -3 docs\install-windows.py` from the clone
+  (needs Git for Windows, Node and ripgrep: `winget install BurntSushi.ripgrep.MSVC`). It skips
+  Spotify Mini (macOS only) and merges the repo's `keys.windows.json` into the live `keys.json`, keeping
+  existing keys, so the tracked macOS `keys.json` is not linked there. No `better-alerts` on Windows (its
+  notifier is macOS only), so re-running it to update is safe. Restart the Herdr app afterwards so it
+  sees `rg` on the PATH.
+
 ### Herdr TUI (legacy — moved away from it)
 
 I've moved off the herdr TUI (`herdr`, the terminal CLI) and use the Herdr app exclusively. The TUI is
