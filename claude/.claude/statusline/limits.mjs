@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -20,5 +20,9 @@ if (five || week) {
   } catch {}
 }
 try {
-  process.stdout.write(execFileSync("npx", ["-y", "ccstatusline@latest"], { input, encoding: "utf8" }));
+  const opts = { input, encoding: "utf8" };
+  // On Windows npx is npx.cmd, which Node only launches through a shell.
+  process.stdout.write(process.platform === "win32"
+    ? execSync("npx -y ccstatusline@latest", opts)
+    : execFileSync("npx", ["-y", "ccstatusline@latest"], opts));
 } catch {}
