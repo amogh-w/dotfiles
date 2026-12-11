@@ -138,9 +138,17 @@ tracked either (see STOW.md).
   registers `mcpServers.rea` in `~/.claude.json` *and* writes its own skill file into
   `~/.claude/skills/reverse-engineer-anything` — re-run the command after an upstream update
   instead of hand-editing anything in `~/.claude/skills/reverse-engineer-anything` directly.
-- **cuppa** — a local-directory Claude Code plugin (`~/Projects/cuppa`), registered via
-  `enabledPlugins`/`extraKnownMarketplaces` in `~/.claude/settings.json` (untracked — see STOW.md's
-  "Claude settings.json" section). Lives in its own project directory, not here.
+- **[cuppa](https://github.com/amogh-w/cuppa)** — my own Claude Code plugin, in its own repo
+  (`~/Projects/cuppa`). It routes UI work to Impeccable, Emil or Jakub and holds the Catppuccin
+  palette. It also has build guides for Rust, Python and web, shared code modules and a playbook of
+  things I've learned. `commit-style`, `trim-project-docs` and `md-to-pdf` used to live in this repo and
+  now live there. Install or update it with
+  `irm https://raw.githubusercontent.com/amogh-w/cuppa/main/install.ps1 | iex` (Windows) or
+  `curl -fsSL https://raw.githubusercontent.com/amogh-w/cuppa/main/install.sh | sh` (macOS, Linux).
+  The script also installs Impeccable, Emil, Jakub's interfaces, Matt Pocock's skills and Humanizer.
+  On this Mac the `cuppa` marketplace points at the local folder, set in `~/.claude/settings.json`
+  (untracked; see STOW.md's "Claude settings.json" section). `md-to-pdf` downloads its fonts once
+  per machine into `~/.cache/cuppa/md-to-pdf/fonts` (`%LOCALAPPDATA%\cuppa\md-to-pdf\fonts` on Windows).
 - **[Lavish](https://github.com/kunchenguid/lavish-axi)** (`lavish`) — opens agent-written HTML in a
   local browser UI so you can click elements, comment, and send feedback back to the agent. Install:
   `npx skills add kunchenguid/lavish-axi --skill lavish`, then `/lavish <topic>` in Claude Code.
