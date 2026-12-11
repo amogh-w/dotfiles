@@ -65,7 +65,7 @@ diffing and status are fine. The auto-memory in `~/.claude/projects/.../memory/`
 | Plugin | Marketplace | Scope | What it gives me |
 |---|---|---|---|
 | `swift-lsp` 1.0.0 | `claude-plugins-official` | user | Swift language server |
-| `cuppa` 0.3.1 | `cuppa` (local, `~/Projects/cuppa`) | user | `cuppa-ui` (Tailwind v4 + Catppuccin UI kit) and `harness` (syncs and checks shared code across my phone-remote projects) |
+| `cuppa` | `cuppa` (local, `~/Projects/cuppa`) | user | `cuppa-ui` (routes UI work to Impeccable, Emil and Jakub; Catppuccin palette), `stacks`, `shared`, `playbook`, `commit-style`, `trim-project-docs` and `md-to-pdf`. Its marketplace also installs Impeccable, Emil, Jakub's interfaces, Matt Pocock's skills and Humanizer. |
 | `apple-skills` | `indie-apple-stack` | project | Apple-platform skills from `rshankras/claude-code-apple-skills` |
 
 ### MCP servers (`~/.claude.json`)
@@ -79,11 +79,7 @@ diffing and status are fine. The auto-memory in `~/.claude/projects/.../memory/`
 
 | Skill | What it does |
 |---|---|
-| `catppuccin` | Exact Catppuccin palette and which color goes on which UI element |
-| `commit-style` | Writes commits in my style: short past-tense Title Case subjects, no body, no trailers |
-| `md-to-pdf` | Markdown to a styled A4 PDF, with a clickable contents page and color emoji (Playwright + Chromium, fonts downloaded on first run) |
 | `paper-kb` | Research knowledge base over Zotero and Obsidian |
-| `trim-project-docs` | Audits and trims `CLAUDE.md`/`AGENTS.md`-style docs, with a plan-mode gate before any write |
 
 **Owned by an installer, deliberately not tracked** (a vendored copy would drift on every upstream update):
 
